@@ -1,5 +1,8 @@
 package com.care.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+@Schema(description = "Package names")
 public enum PackageNameEnum {
 
     Internet_250Mbps,

@@ -1,6 +1,8 @@
 package com.care.entity;
 
 
+import com.care.dto.ProductNameEnum;
+import com.care.dto.StatusEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -33,5 +35,7 @@ public class Order {
     @Column(nullable = false)
     private LocalDateTime createdOn;
 
+    @Column(nullable = false)
+    private StatusEnum status;
 
 }
