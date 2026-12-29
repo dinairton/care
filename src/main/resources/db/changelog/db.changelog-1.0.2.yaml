@@ -21,16 +21,21 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: order_id
-                  type: bigint
+                  type: varchar(255)
                   constraints:
                     nullable: false
               - column:
                   name: product_name
-                  type: tinyint
+                  type: varchar(255)
                   constraints:
                     nullable: false
               - column:
                   name: package_name
-                  type: tinyint
+                  type: varchar(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: status
+                  type: varchar(255)
                   constraints:
                     nullable: false

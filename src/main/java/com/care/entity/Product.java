@@ -3,8 +3,8 @@ package com.care.entity;
 
 import com.care.dto.PackageNameEnum;
 import com.care.dto.ProductNameEnum;
+import com.care.dto.StatusProductEnum;
 import jakarta.persistence.*;
-import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Entity
@@ -23,10 +23,15 @@ public class Product {
     @JoinColumn(name = "order_id", nullable = false)
     private Order order;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private ProductNameEnum productName;
 
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private PackageNameEnum packageName;
 
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private StatusProductEnum status;
 }

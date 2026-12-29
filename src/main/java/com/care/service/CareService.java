@@ -3,13 +3,14 @@ package com.care.service;
 import com.care.dto.ClientDto;
 import com.care.dto.OrderDto;
 import com.care.dto.ProductDto;
-import com.care.dto.StatusEnum;
+import com.care.dto.StatusProductEnum;
 import com.care.entity.Client;
 import com.care.entity.Order;
 import com.care.entity.Product;
 import com.care.repository.ClientRepository;
 import com.care.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -21,10 +22,14 @@ public class CareService {
     private final ClientRepository clientRepository;
     private final OrderRepository orderRepository;
 
+    @Value("${app.productsNotApproved}")
+    private String productsNotApproved;
+
     public OrderDto process(OrderDto orderDto) {
 
         ClientDto clientDto = orderDto.getClient();
         Client client = new Client();
+        client.setId(clientDto.getClientId());
         client.setFirstName(clientDto.getFirstName());
         client.setLastName(clientDto.getLastName());
         client.setEmail(clientDto.getEmail());
@@ -37,13 +42,22 @@ public class CareService {
         order.setId(orderDto.getOrderId());
         order.setProducts(new ArrayList<>());
         order.setCreatedOn(orderDto.getCreatedOn());
-        order.setStatus(StatusEnum.Pending);
 
         for(ProductDto productDto: orderDto.getProducts()) {
             Product product = new Product();
             product.setOrder(order);
             product.setProductName(productDto.getProductName());
             product.setPackageName(productDto.getPackageName());
+
+            if (productsNotApproved.contains(productDto.getProductName().name())) {
+                product.setStatus(StatusProductEnum.Pending);
+            }
+            else {
+                product.setStatus(StatusProductEnum.Approved);
+            }
+
+            productDto.setStatus(product.getStatus());
+
             order.getProducts().add(product);
         }
 

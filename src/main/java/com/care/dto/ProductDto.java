@@ -17,4 +17,5 @@ public class ProductDto {
     @NotNull(message = "Package name is required")
     private PackageNameEnum packageName;
 
+    private StatusProductEnum status;
 }

@@ -7,10 +7,10 @@ databaseChangeLog:
   - changeSet:
       id: 1.0.0
       author: dinairton.rodrigues
-      labels: order taking
+      labels: orders taking
       changes:
         - createTable:
-            tableName: order
+            tableName: orders
             columns:
               - column:
                   name: id
@@ -21,16 +21,11 @@ databaseChangeLog:
                     nullable: false
               - column:
                   name: client_id
-                  type: bigint
+                  type: varchar(255)
                   constraints:
                     nullable: false
               - column:
                   name: created_on
                   type: datetime
-                  constraints:
-                    nullable: false
-              - column:
-                  name: status
-                  type: tinyint
                   constraints:
                     nullable: false

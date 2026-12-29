@@ -1,8 +1,6 @@
 package com.care.entity;
 
 
-import com.care.dto.ProductNameEnum;
-import com.care.dto.StatusEnum;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -11,6 +9,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
+@Table(name = "orders")
 @Getter
 @Setter
 @Builder
@@ -34,8 +33,5 @@ public class Order {
 
     @Column(nullable = false)
     private LocalDateTime createdOn;
-
-    @Column(nullable = false)
-    private StatusEnum status;
 
 }
