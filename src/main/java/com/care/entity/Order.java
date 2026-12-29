@@ -19,7 +19,7 @@ import java.util.UUID;
 public class Order {
 
     @Id
-    private UUID orderId;
+    private UUID id;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "client_id", nullable = false)
