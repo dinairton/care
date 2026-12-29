@@ -30,7 +30,7 @@ public class OrderDto {
     private List<ProductDto> products;
 
     @Schema(accessMode = Schema.AccessMode.READ_ONLY)
-    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss.SSS")
+    @JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createdOn;
 
 
