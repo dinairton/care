@@ -10,17 +10,22 @@ import com.care.entity.Product;
 import com.care.repository.ClientRepository;
 import com.care.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class CareService {
 
     private final ClientRepository clientRepository;
     private final OrderRepository orderRepository;
+    private final RestClient restClient;
 
     @Value("${app.productsNotApproved}")
     private String productsNotApproved;
@@ -63,6 +68,25 @@ public class CareService {
 
         orderRepository.save(order);
 
+        boolean productPending = orderDto.getProducts().stream()
+                                      .anyMatch(prd ->prd.getStatus().equals(StatusProductEnum.Pending));
+
+        if (!productPending)
+           sendOrderToOrderingFulfilment(orderDto);
+
         return orderDto;
+    }
+
+    public void sendOrderToOrderingFulfilment(OrderDto dto) {
+
+        log.info("Sending order to ordering fulfilment......");
+
+        restClient.post()
+                .uri("/api/ordering/create")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(dto)
+                .retrieve()
+                .body(OrderDto.class);
+
     }
 }

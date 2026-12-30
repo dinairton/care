@@ -22,17 +22,16 @@ public class OrderTakingConsumer {
     @RabbitListener(queues = RabbitMqConfig.QUEUE)
     public void receiveOrder(OrderDto orderDto) {
 
-        System.out.println("Order received!");
-
-        System.out.println("Order ID: " + orderDto.getOrderId());
-        System.out.println("Client  : " + orderDto.getClient().getFirstName());
+        log.info("Order received!");
+        log.info("Order ID: {}", orderDto.getOrderId());
+        log.info("Client  : {} ",orderDto.getClient().getFirstName());
 
         orderDto = service.process(orderDto);
 
         try {
             emailService.sendOrderConfirmation(orderDto);
-        } catch (MessagingException e) {
-            log.error("An Error Occurred While Sending the Email: {0}", e.getMessage());
+        } catch (Exception e) {
+            log.error("An Error Occurred While Sending the Email: {}", e.getMessage());
         }
     }
 }
