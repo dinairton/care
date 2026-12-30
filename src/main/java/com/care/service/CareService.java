@@ -81,19 +81,17 @@ public class CareService {
         boolean productPending = orderDto.getProducts().stream()
                                       .anyMatch(prd -> prd.getStatus().equals(StatusProductEnum.Pending));
 
-        if (!productPending &&
-                !Arrays.stream(environment.getActiveProfiles()).toList().contains("test"))
+        if (!productPending)
            sendOrderToOrderingFulfilment(orderDto);
 
         return orderDto;
     }
 
     @Transactional
-    public void approved(UUID orderId) {
+    public void approveOrder(UUID orderId) {
         Optional<Order> orderOpt = orderRepository.findById(orderId);
 
-        if (orderOpt.isPresent() &&
-                !Arrays.stream(environment.getActiveProfiles()).toList().contains("test")) {
+        if (orderOpt.isPresent() ) {
             sendOrderToOrderingFulfilment(toDto(orderOpt.get()));
         } else {
             throw new BusinessException("Order not found....");
@@ -137,12 +135,14 @@ public class CareService {
 
         log.info("Sending order to ordering fulfilment......");
 
-        restClient.post()
-                .uri("/api/ordering/create")
-                .contentType(MediaType.APPLICATION_JSON)
-                .body(dto)
-                .retrieve()
-                .body(OrderDto.class);
+         if (!Arrays.stream(environment.getActiveProfiles()).toList().contains("test")) {
+            restClient.post()
+                    .uri("/api/ordering/create")
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body(dto)
+                    .retrieve()
+                    .body(OrderDto.class);
+         }
 
     }
 

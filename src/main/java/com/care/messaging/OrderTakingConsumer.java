@@ -17,7 +17,6 @@ public class OrderTakingConsumer {
     private final CareService service;
     private final EmailService emailService;
 
-
     @RabbitListener(queues = RabbitMqConfig.QUEUE)
     public void receiveOrder(OrderDto orderDto) {
 

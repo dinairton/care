@@ -25,8 +25,6 @@ public class EmailService {
     public void sendOrderConfirmation(OrderDto order)
             throws MessagingException {
 
-        var client = order.getClient();
-
         MimeMessage message = mailSender.createMimeMessage();
 
         MimeMessageHelper helper = new MimeMessageHelper(

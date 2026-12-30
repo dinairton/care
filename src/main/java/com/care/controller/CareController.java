@@ -20,10 +20,10 @@ public class CareController {
 
     private final CareService careService;
 
-    @PostMapping(value="/approved/{orderId}")
-    public ResponseEntity<String> approved(@PathVariable UUID orderId) {
+    @PostMapping(value="/approve/{orderId}")
+    public ResponseEntity<String> approve(@PathVariable UUID orderId) {
         log.info("Processing order taking....");
-        careService.approved(orderId);
+        careService.approveOrder(orderId);
         return ResponseEntity.ok("Order sent to ordering fulfilment");
     }
 
