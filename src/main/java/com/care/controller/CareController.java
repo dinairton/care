@@ -11,6 +11,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.UUID;
+
 @RestController
 @RequestMapping(value="/api/care")
 @RequiredArgsConstructor
@@ -19,10 +21,11 @@ public class CareController {
 
     private final CareService careService;
 
-    @PostMapping(value="/create")
-    public ResponseEntity<OrderDto> create(@Valid @RequestBody OrderDto dto) {
+    @PostMapping(value="/approved/{orderId}")
+    public ResponseEntity<String> approved(@PathVariable UUID orderId) {
         log.info("Processing order taking....");
-        return ResponseEntity.ok(careService.process(dto));
+        careService.approved(orderId);
+        return ResponseEntity.ok("Order sent to ordering fulfilment");
     }
 
 }

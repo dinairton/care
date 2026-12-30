@@ -26,7 +26,7 @@ public class OrderTakingConsumer {
         log.info("Order ID: {}", orderDto.getOrderId());
         log.info("Client  : {} ",orderDto.getClient().getFirstName());
 
-        orderDto = service.process(orderDto);
+        orderDto = service.create(orderDto);
 
         try {
             emailService.sendOrderConfirmation(orderDto);

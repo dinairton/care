@@ -1,5 +1,6 @@
 package com.care.service;
 
+import com.care.controller.BusinessException;
 import com.care.dto.ClientDto;
 import com.care.dto.OrderDto;
 import com.care.dto.ProductDto;
@@ -17,6 +18,8 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
+import java.util.Optional;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -30,7 +33,7 @@ public class CareService {
     @Value("${app.productsNotApproved}")
     private String productsNotApproved;
 
-    public OrderDto process(OrderDto orderDto) {
+    public OrderDto create(OrderDto orderDto) {
 
         ClientDto clientDto = orderDto.getClient();
         Client client = new Client();
@@ -77,7 +80,50 @@ public class CareService {
         return orderDto;
     }
 
-    public void sendOrderToOrderingFulfilment(OrderDto dto) {
+    public void approved(UUID orderId) {
+        Optional<Order> orderOpt = orderRepository.findById(orderId);
+
+        if (orderOpt.isPresent()) {
+            sendOrderToOrderingFulfilment(toDto(orderOpt.get()));
+        } else {
+            throw new BusinessException("Order not found....");
+        }
+    }
+
+    private OrderDto toDto(Order order) {
+        OrderDto dto = new OrderDto();
+        dto.setOrderId(order.getId());
+        dto.setCreatedOn(order.getCreatedOn());
+
+        Client client = order.getClient();
+        ClientDto clientDto = new ClientDto();
+        clientDto.setClientId(client.getId());
+        clientDto.setEmail(client.getEmail());
+        clientDto.setFirstName(client.getFirstName());
+        clientDto.setLastName(client.getLastName());
+        clientDto.setPhoneNumber(client.getPhoneNumber());
+        clientDto.setInstallationAddress(client.getInstallationAddress());
+        clientDto.setInstallationDate(client.getInstallationDate());
+
+        dto.setClient(clientDto);
+
+        dto.setProducts(new ArrayList<>());
+
+        for(Product prod : order.getProducts()) {
+            prod.setStatus(StatusProductEnum.Approved);
+            ProductDto pDto = new ProductDto();
+            pDto.setStatus(prod.getStatus());
+            pDto.setPackageName(prod.getPackageName());
+            pDto.setProductName(prod.getProductName());
+            dto.getProducts().add(pDto);
+        }
+
+        orderRepository.save(order);
+
+        return dto;
+    }
+
+    private void sendOrderToOrderingFulfilment(OrderDto dto) {
 
         log.info("Sending order to ordering fulfilment......");
 
