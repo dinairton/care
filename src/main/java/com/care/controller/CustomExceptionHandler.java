@@ -1,7 +1,5 @@
 package com.care.controller;
 
-
-
 import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;

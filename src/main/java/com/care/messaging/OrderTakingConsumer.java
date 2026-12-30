@@ -4,7 +4,6 @@ import com.care.config.RabbitMqConfig;
 import com.care.dto.OrderDto;
 import com.care.service.CareService;
 import com.care.service.EmailService;
-import jakarta.mail.MessagingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;

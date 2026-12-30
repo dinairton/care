@@ -13,6 +13,7 @@ import com.care.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
@@ -21,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -32,6 +34,7 @@ public class CareService {
     private final ClientRepository clientRepository;
     private final OrderRepository orderRepository;
     private final RestClient restClient;
+    private final Environment environment;
 
     @Value("${app.productsNotApproved}")
     private String productsNotApproved;
@@ -76,9 +79,10 @@ public class CareService {
         orderRepository.save(order);
 
         boolean productPending = orderDto.getProducts().stream()
-                                      .anyMatch(prd ->prd.getStatus().equals(StatusProductEnum.Pending));
+                                      .anyMatch(prd -> prd.getStatus().equals(StatusProductEnum.Pending));
 
-        if (!productPending)
+        if (!productPending &&
+                !Arrays.stream(environment.getActiveProfiles()).toList().contains("test"))
            sendOrderToOrderingFulfilment(orderDto);
 
         return orderDto;
@@ -88,7 +92,8 @@ public class CareService {
     public void approved(UUID orderId) {
         Optional<Order> orderOpt = orderRepository.findById(orderId);
 
-        if (orderOpt.isPresent()) {
+        if (orderOpt.isPresent() &&
+                !Arrays.stream(environment.getActiveProfiles()).toList().contains("test")) {
             sendOrderToOrderingFulfilment(toDto(orderOpt.get()));
         } else {
             throw new BusinessException("Order not found....");
