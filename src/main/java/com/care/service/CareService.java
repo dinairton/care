@@ -13,8 +13,11 @@ import com.care.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestClient;
 
 import java.util.ArrayList;
@@ -33,6 +36,7 @@ public class CareService {
     @Value("${app.productsNotApproved}")
     private String productsNotApproved;
 
+    @Transactional
     public OrderDto create(OrderDto orderDto) {
 
         ClientDto clientDto = orderDto.getClient();
@@ -80,6 +84,7 @@ public class CareService {
         return orderDto;
     }
 
+    @Transactional
     public void approved(UUID orderId) {
         Optional<Order> orderOpt = orderRepository.findById(orderId);
 
@@ -134,5 +139,10 @@ public class CareService {
                 .retrieve()
                 .body(OrderDto.class);
 
+    }
+
+    public Page<OrderDto> findAll(Pageable pageable) {
+        Page<Order> page = orderRepository.findAll(pageable);
+        return page.map(this::toDto);
     }
 }
