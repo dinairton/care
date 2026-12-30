@@ -1,4 +1,4 @@
 # Project exclude paths
 /target/
-/logs/care.log
 /.idea/
+/logs/
