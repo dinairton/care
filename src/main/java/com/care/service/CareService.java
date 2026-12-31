@@ -92,6 +92,13 @@ public class CareService {
         Optional<Order> orderOpt = orderRepository.findById(orderId);
 
         if (orderOpt.isPresent() ) {
+
+            for(Product prod : orderOpt.get().getProducts()) {
+                prod.setStatus(StatusProductEnum.Approved);
+            }
+
+            orderRepository.save(orderOpt.get());
+
             sendOrderToOrderingFulfilment(toDto(orderOpt.get()));
         } else {
             throw new BusinessException("Order not found....");
@@ -118,7 +125,6 @@ public class CareService {
         dto.setProducts(new ArrayList<>());
 
         for(Product prod : order.getProducts()) {
-            prod.setStatus(StatusProductEnum.Approved);
             ProductDto pDto = new ProductDto();
             pDto.setStatus(prod.getStatus());
             pDto.setPackageName(prod.getPackageName());
